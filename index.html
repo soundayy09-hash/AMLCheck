@@ -1,0 +1,890 @@
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+    <title>Crypto Payment</title>  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">  
+    <link rel="preconnect" href="https://fonts.googleapis.com">  
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">  
+    <style>  
+        * {  
+            box-sizing: border-box;  
+            font-family: 'Inter', -apple-system, sans-serif;  
+            -webkit-tap-highlight-color: transparent;  
+            margin: 0;  
+            padding: 0;  
+        }  
+        body {  
+            background-color: #0b1016;  
+            color: #ffffff;  
+            padding: 16px;  
+            display: flex;  
+            flex-direction: column;  
+            align-items: center;  
+            min-height: 100vh;  
+            overflow-x: hidden;  
+        }  
+        .container {  
+            width: 100%;  
+            max-width: 420px;  
+            position: relative;  
+        }  
+          
+        .screen {  
+            display: none;  
+            opacity: 0;  
+            transition: opacity 0.2s ease;  
+        }  
+        .screen.active {  
+            display: flex;  
+            flex-direction: column;  
+            opacity: 1;  
+        }  
+  
+        /* Заголовок генератора */  
+        .header-title-box {  
+            display: flex;  
+            align-items: center;  
+            gap: 12px;  
+            margin-bottom: 16px;  
+        }  
+        .header-icon {  
+            width: 32px;  
+            height: 32px;  
+            background: #121921;  
+            border: 1px solid #1c2734;  
+            border-radius: 8px;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+            color: #768ea8;  
+            font-size: 14px;  
+        }  
+        h1.main-title {  
+            font-size: 20px;  
+            font-weight: 700;  
+        }  
+  
+        /* Сетка криптовалют (2 в ряд) */  
+        .crypto-grid {  
+            display: grid;  
+            grid-template-columns: repeat(2, 1fr);  
+            gap: 10px;  
+            margin-bottom: 20px;  
+        }  
+        .crypto-card {  
+            background-color: #121921;  
+            border: 1px solid #1c2734;  
+            border-radius: 16px;  
+            padding: 14px 12px;  
+            display: flex;  
+            flex-direction: column;  
+            align-items: center;  
+            justify-content: center;  
+            cursor: pointer;  
+            position: relative;  
+            min-height: 95px;  
+            transition: all 0.15s ease;  
+        }  
+        .crypto-card:active {  
+            transform: scale(0.97);  
+        }  
+        .crypto-card.active {  
+            border-color: #00E676;  
+            background-color: #17222c;  
+        }  
+        .network-badge {  
+            position: absolute;  
+            top: 8px;  
+            right: 8px;  
+            background-color: #1c2734;  
+            color: #768ea8;  
+            font-size: 8px;  
+            font-weight: 700;  
+            padding: 2px 6px;  
+            border-radius: 4px;  
+            text-transform: uppercase;  
+        }  
+        .card-content {  
+            display: flex;  
+            align-items: center;  
+            gap: 8px;  
+            margin-top: 10px;  
+            margin-bottom: 6px;  
+        }  
+        .card-content img {  
+            width: 20px;  
+            height: 20px;  
+            object-fit: contain;  
+        }  
+        .card-content span {  
+            font-size: 14px;  
+            font-weight: 700;  
+        }  
+        .min-text {  
+            font-size: 9px;  
+            font-weight: 500;  
+            color: #768ea8;  
+            text-transform: uppercase;  
+        }  
+  
+        /* Поля ввода */  
+        .input-group {  
+            margin-bottom: 14px;  
+        }  
+        .input-label {  
+            display: block;  
+            font-size: 11px;  
+            font-weight: 600;  
+            color: #768ea8;  
+            text-transform: uppercase;  
+            margin-bottom: 6px;  
+        }  
+        .neat-input-wrapper {  
+            background-color: #121921;  
+            border: 1px solid #2a3847;  
+            border-radius: 12px;  
+            display: flex;  
+            align-items: center;  
+            padding: 12px 14px;  
+            gap: 10px;  
+        }  
+        .neat-input-wrapper:focus-within {  
+            border-color: #00E676;  
+            box-shadow: 0 0 0 1px #00E676;  
+        }  
+        .neat-input-wrapper i {  
+            color: #53677a;  
+            font-size: 14px;  
+        }  
+        .neat-input {  
+            background: transparent;  
+            border: none;  
+            color: #ffffff;  
+            font-size: 13px;  
+            font-weight: 500;  
+            width: 100%;  
+        }  
+        .neat-input:focus {  
+            outline: none;  
+        }  
+        .neat-input:disabled {  
+            color: #53677a;  
+        }  
+        .currency-symbol {  
+            font-size: 13px;  
+            font-weight: 700;  
+            color: #768ea8;  
+        }  
+  
+        /* Кнопка генерации */  
+        .btn-main {  
+            width: 100%;  
+            background-color: #1c2734;  
+            color: #53677a;  
+            font-weight: 700;  
+            font-size: 14px;  
+            padding: 16px;  
+            border-radius: 12px;  
+            border: none;  
+            cursor: pointer;  
+            margin-top: 6px;  
+            transition: 0.2s;  
+        }  
+        .btn-main.enabled {  
+            background-color: #00E676;  
+            color: #000000;  
+            box-shadow: 0 4px 12px rgba(0, 230, 118, 0.2);  
+        }  
+  
+        /* Экран оплаты */  
+        .pay-screen {  
+            display: none;  
+            flex-direction: column;  
+            gap: 12px;  
+        }  
+        .pay-header {  
+            display: flex;  
+            align-items: center;  
+            justify-content: space-between;  
+            margin-bottom: 4px;  
+        }  
+        .pay-header-left {  
+            display: flex;  
+            align-items: center;  
+            gap: 10px;  
+        }  
+        .pay-icon-wrap {  
+            width: 32px;  
+            height: 32px;  
+            background: rgba(0, 230, 118, 0.15);  
+            border-radius: 50%;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+        }  
+        .pay-icon-wrap img {  
+            width: 20px;  
+            height: 20px;  
+            object-fit: contain;  
+        }  
+        .pay-badge {  
+            background-color: #00E676;  
+            color: #000000;  
+            font-weight: 700;  
+            font-size: 11px;  
+            padding: 6px 10px;  
+            border-radius: 8px;  
+        }  
+        .pay-card {  
+            background-color: #181e25;  
+            border: 1px solid rgba(255, 255, 255, 0.08);  
+            border-radius: 16px;  
+            padding: 14px 16px;  
+            display: flex;  
+            align-items: center;  
+            justify-content: space-between;  
+        }  
+        .pay-label {  
+            font-size: 11px;  
+            color: #9ca3af;  
+            margin-bottom: 4px;  
+        }  
+        .pay-value {  
+            font-size: 15px;  
+            font-weight: 700;  
+            color: #ffffff;  
+        }  
+        .copy-btn {  
+            background: none;  
+            border: none;  
+            color: #9ca3af;  
+            cursor: pointer;  
+            padding: 4px;  
+            font-size: 16px;  
+        }  
+  
+        /* AML Предупреждение */  
+        .aml-banner {  
+            background-color: #271d12;  
+            border: 1px solid #4d3314;  
+            border-radius: 16px;  
+            padding: 14px;  
+            display: flex;  
+            gap: 12px;  
+            align-items: flex-start;  
+        }  
+        .aml-icon {  
+            width: 18px;  
+            height: 18px;  
+            background-color: #d97706;  
+            color: #181e25;  
+            border-radius: 50%;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+            font-size: 10px;  
+            font-weight: 700;  
+            flex-shrink: 0;  
+            margin-top: 1px;  
+        }  
+        .aml-text {  
+            font-size: 11px;  
+            color: #f3a738;  
+            line-height: 1.5;  
+        }  
+  
+        /* Чекбокс */  
+        .checkbox-row {  
+            display: flex;  
+            align-items: center;  
+            gap: 12px;  
+            padding: 4px 0;  
+        }  
+        .custom-checkbox {  
+            width: 20px;  
+            height: 20px;  
+            background-color: #00E676;  
+            border-radius: 6px;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+            color: #000;  
+            font-size: 11px;  
+            font-weight: bold;  
+            flex-shrink: 0;  
+        }  
+        .checkbox-label {  
+            font-size: 11px;  
+            color: #ffffff;  
+            line-height: 1.3;  
+        }  
+        .checkbox-label span {  
+            color: #00E676;  
+            font-weight: 600;  
+        }  
+  
+        /* Таймер */  
+        .timer-box {  
+            display: flex;  
+            align-items: center;  
+            gap: 14px;  
+            padding: 6px 0;  
+        }  
+        .timer-svg-wrap {  
+            width: 36px;  
+            height: 36px;  
+            position: relative;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+        }  
+        .timer-svg {  
+            transform: rotate(-90deg);  
+            width: 36px;  
+            height: 36px;  
+        }  
+        .timer-circle-bg {  
+            stroke: #1c2630;  
+            fill: none;  
+        }  
+        .timer-circle-progress {  
+            stroke: #00E676;  
+            stroke-width: 3;  
+            fill: none;  
+            stroke-dasharray: 113;  
+            stroke-dashoffset: 15;  
+            transition: stroke-dashoffset 1s linear;  
+        }  
+        .timer-digits {  
+            font-size: 16px;  
+            font-weight: 700;  
+            color: #00E676;  
+            letter-spacing: 0.5px;  
+        }  
+        .timer-sub {  
+            font-size: 10px;  
+            color: #6b7280;  
+            margin-top: 2px;  
+        }  
+  
+        /* Кнопка действия */  
+        .btn-action {  
+            width: 100%;  
+            background-color: #181e25;  
+            border: 1px solid #374151;  
+            color: #ffffff;  
+            font-weight: 700;  
+            font-size: 13px;  
+            padding: 15px;  
+            border-radius: 14px;  
+            cursor: pointer;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+            gap: 8px;  
+            margin-top: 6px;  
+        }  
+        .back-btn {  
+            background: none;  
+            border: none;  
+            color: #6b7280;  
+            font-size: 11px;  
+            cursor: pointer;  
+            width: 100%;  
+            text-align: center;  
+            padding: 10px;  
+            margin-bottom: 20px;  
+        }  
+  
+        /* Модальное окно AML */  
+        .modal-overlay {  
+            position: fixed;  
+            top: 0; left: 0; right: 0; bottom: 0;  
+            background: rgba(0,0,0,0);  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+            padding: 16px;  
+            z-index: 100;  
+            opacity: 0;  
+            pointer-events: none;  
+            transition: opacity 0.2s ease, background 0.2s ease;  
+        }  
+        .modal-overlay.active {  
+            opacity: 1;  
+            background: rgba(0,0,0,0.85);  
+            pointer-events: auto;  
+        }  
+        .modal-content {  
+            background-color: #181e25;  
+            border: 1px solid rgba(239, 68, 68, 0.3);  
+            border-radius: 24px;  
+            padding: 24px;  
+            width: 100%;  
+            max-width: 340px;  
+            text-align: center;  
+        }  
+        .modal-icon {  
+            width: 54px;  
+            height: 54px;  
+            background: rgba(239, 68, 68, 0.1);  
+            border: 1px solid rgba(239, 68, 68, 0.2);  
+            border-radius: 50%;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+            margin: 0 auto 16px;  
+            color: #ef4444;  
+            font-size: 24px;  
+        }  
+        .modal-title {  
+            font-size: 18px;  
+            font-weight: 700;  
+            margin-bottom: 4px;  
+        }  
+        .modal-subtitle {  
+            font-size: 11px;  
+            color: #ef4444;  
+            font-weight: 600;  
+            text-transform: uppercase;  
+            margin-bottom: 14px;  
+        }  
+        .modal-body-box {  
+            background: rgba(239, 68, 68, 0.05);  
+            border: 1px solid rgba(239, 68, 68, 0.15);  
+            border-radius: 14px;  
+            padding: 12px;  
+            text-align: left;  
+            font-size: 11px;  
+            color: #d1d5db;  
+            line-height: 1.5;  
+            margin-bottom: 16px;  
+        }  
+        .modal-body-box strong {  
+            color: #ef4444;  
+        }  
+        .btn-modal-close {  
+            width: 100%;  
+            background-color: #dc2626;  
+            color: #ffffff;  
+            font-weight: 700;  
+            font-size: 13px;  
+            padding: 13px;  
+            border-radius: 12px;  
+            border: none;  
+            cursor: pointer;  
+        }  
+  
+        /* Экраны статусов (Строго 1-в-1 как на скриншотах, на уровне глаз) */  
+        .status-screen {  
+            display: none;  
+            flex-direction: column;  
+            align-items: center;  
+            text-align: center;  
+            padding-top: 40px;  
+            min-height: 80vh;  
+        }  
+        .status-screen.active {  
+            display: flex !important;  
+        }  
+          
+        /* Спиннер кольцо */  
+        .spinner-container {  
+            position: relative;  
+            width: 60px;  
+            height: 60px;  
+            margin-bottom: 24px;  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+        }  
+        .spinner-ring {  
+            position: absolute;  
+            width: 60px;  
+            height: 60px;  
+            border: 5px solid #1c2734;  
+            border-top: 5px solid #00E676;  
+            border-radius: 50%;  
+            animation: spin 0.8s linear infinite;  
+        }  
+        @keyframes spin {  
+            0% { transform: rotate(0deg); }  
+            100% { transform: rotate(360deg); }  
+        }  
+  
+        /* Ползунок (прогресс-бар) */  
+        .progress-bar-container {  
+            width: 100%;  
+            max-width: 260px;  
+            height: 5px;  
+            background-color: #1c2734;  
+            border-radius: 3px;  
+            overflow: hidden;  
+            margin-top: 20px;  
+        }  
+        .progress-bar-fill {  
+            width: 0%;  
+            height: 100%;  
+            background-color: #00E676;  
+            border-radius: 3px;  
+            transition: width 0.1s linear;  
+        }  
+  
+        /* Тоаст */  
+        .toast {  
+            position: fixed;  
+            bottom: 30px;  
+            left: 50%;  
+            transform: translateX(-50%);  
+            background: #1c2734;  
+            color: #fff;  
+            font-size: 11px;  
+            padding: 10px 20px;  
+            border-radius: 20px;  
+            border: 1px solid #2a3847;  
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);  
+            opacity: 0;  
+            pointer-events: none;  
+            transition: opacity 0.3s ease;  
+            z-index: 200;  
+            white-space: nowrap;  
+        }  
+        .toast.show {  
+            opacity: 1;  
+        }  
+    </style>  
+</head>  
+<body>  
+  
+    <div class="container">  
+        <!-- ЭКРАН 1: ГЕНЕРАТОР -->  
+        <div id="setupScreen" class="screen active">  
+            <div class="header-title-box">  
+                <div class="header-icon">  
+                    <i class="fa-solid fa-wallet"></i>  
+                </div>  
+                <h1 class="main-title">Криптовалюта</h1>  
+            </div>  
+  
+            <div class="crypto-grid" id="cryptoGrid"></div>  
+  
+            <div style="border-top: 1px solid #1c2734; padding-top: 14px; margin-top: 10px;">  
+                <div class="input-group">  
+                    <label class="input-label">Адрес получателя</label>  
+                    <div class="neat-input-wrapper">  
+                        <i class="fa-solid fa-link"></i>  
+                        <input type="text" id="walletInput" placeholder="Выберите монету..." class="neat-input" disabled>  
+                    </div>  
+                </div>  
+  
+                <div class="input-group">  
+                    <label class="input-label">Сумма оплаты</label>  
+                    <div class="neat-input-wrapper">  
+                        <i class="fa-solid fa-coins"></i>  
+                        <input type="number" id="amountInput" placeholder="0.00" class="neat-input" disabled>  
+                        <span id="amountSymbol" class="currency-symbol"></span>  
+                    </div>  
+                </div>  
+  
+                <button id="generateBtn" onclick="generatePaymentPage()" class="btn-main" disabled>  
+                    Сначала выберите монету  
+                </button>  
+            </div>  
+        </div>  
+  
+        <!-- ЭКРАН 2: СТРАНИЦА ОПЛАТЫ -->  
+        <div id="paymentScreen" class="screen pay-screen">  
+            <div class="pay-header">  
+                <div class="pay-header-left">  
+                    <div class="pay-icon-wrap">  
+                        <img id="displayIcon" src="" alt="Coin">  
+                    </div>  
+                    <h1 id="headerTitle" class="main-title" style="font-size: 18px;">Оплата</h1>  
+                </div>  
+                <div id="headerBadge" class="pay-badge">Сеть</div>  
+            </div>  
+  
+            <div>  
+                <div class="pay-label">Сумма, которую отправляете:</div>  
+                <div class="pay-card" onclick="copyText('displayAmountText', 'Сумма скопирована')">  
+                    <span id="displayAmountText" class="pay-value">0</span>  
+                    <button class="copy-btn"><i class="fa-regular fa-copy"></i></button>  
+                </div>  
+            </div>  
+  
+            <div>  
+                <div class="pay-label">Сеть, в которой нужно создать транзакцию:</div>  
+                <div class="pay-card" style="cursor: default;">  
+                    <span id="displayNetworkText" style="font-size: 13px; font-weight: 600;">Сеть</span>  
+                </div>  
+            </div>  
+  
+            <div>  
+                <div class="pay-label">Отправьте сумму по этому адресу:</div>  
+                <div class="pay-card" onclick="copyText('displayWalletText', 'Адрес скопирован')">  
+                    <span id="displayWalletText" style="font-size: 12px; font-weight: 600; word-break: break-all; max-width: 220px;">Адрес</span>  
+                    <div style="display: flex; gap: 10px;">  
+                        <button class="copy-btn"><i class="fa-solid fa-qrcode" style="font-size: 15px;"></i></button>  
+                        <button class="copy-btn"><i class="fa-regular fa-copy"></i></button>  
+                    </div>  
+                </div>  
+            </div>  
+  
+            <div class="aml-banner">  
+                <div class="aml-icon">i</div>  
+                <div class="aml-text">  
+                    Отправка средств, связанных с подсанкционными сервисами (HTX, Garantex, Rapira и т. п.), блокируется AML-проверкой — средства не подлежат зачислению или возврату. Отправляйте точную сумму: комиссия биржи может уменьшить размер платежа, вследствие чего он не будет зачислен.  
+                </div>  
+            </div>  
+  
+            <div class="checkbox-row">  
+                <div class="custom-checkbox"><i class="fa-solid fa-check"></i></div>  
+                <div class="checkbox-label">  
+                    Я уверен, что отправляю ровно <span id="confirmAmountText">0</span> и согласен с <span>правилами проведения платежа</span>  
+                </div>  
+            </div>  
+  
+            <div class="timer-box">  
+                <div class="timer-svg-wrap">  
+                    <svg class="timer-svg" viewBox="0 0 40 40">  
+                        <circle cx="20" cy="20" r="18" class="timer-circle-bg" stroke-width="3"></circle>  
+                        <circle id="timerRing" cx="20" cy="20" r="18" class="timer-circle-progress"></circle>  
+                    </svg>  
+                </div>  
+                <div>  
+                    <div id="countdown" class="timer-digits">00:59:47</div>  
+                    <div class="timer-sub">Осталось времени на оплату</div>  
+                </div>  
+            </div>  
+  
+            <button onclick="triggerAmlError()" class="btn-action">  
+                <span>Я отправил средства</span>  
+                <i class="fa-solid fa-chevron-right" style="font-size: 10px; color: #9ca3af;"></i>  
+            </button>  
+  
+            <button onclick="switchScreen('setupScreen')" class="back-btn">  
+                ← Изменить настройки генератора  
+            </button>  
+        </div>  
+  
+        <!-- ЭКРАН 3: ОБРАБОТКА ТРАНЗАКЦИИ (СКРИНШОТ 1) -->  
+        <div id="loadingScreen" class="screen status-screen">  
+            <div class="spinner-container">  
+                <div class="spinner-ring"></div>  
+            </div>  
+            <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 8px; color: #ffffff;">Ваша транзакция обрабатывается</h2>  
+            <p style="font-size: 12px; color: #768ea8; margin-bottom: 24px; max-width: 300px; line-height: 1.4;">Проверка смарт-контракта и AML-анализ сети...</p>  
+              
+            <div class="progress-bar-container">  
+                <div id="progressBarFill" class="progress-bar-fill"></div>  
+            </div>  
+        </div>  
+  
+        <!-- ЭКРАН 4: ОТМЕНА ТРАНЗАКЦИИ (СКРИНШОТ 2) -->  
+        <div id="resultScreen" class="screen status-screen">  
+            <div style="width: 64px; height: 64px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ef4444; font-size: 28px; margin-bottom: 20px;">  
+                <i class="fa-solid fa-triangle-exclamation"></i>  
+            </div>  
+              
+            <h2 style="font-size: 22px; font-weight: 700; color: #ef4444; margin-bottom: 8px;">Транзакция отменена</h2>  
+            <p style="font-size: 12px; color: #9ca3af; margin-bottom: 24px; line-height: 1.4;">Перевод отклонен из-за высокого AML-риска отправителя.</p>  
+              
+            <div style="background: #121921; border: 1px solid #1c2734; border-radius: 14px; padding: 14px; width: 100%; text-align: left; margin-bottom: 24px;">  
+                <div style="font-size: 10px; color: #768ea8; text-transform: uppercase; margin-bottom: 6px; font-weight: 600; letter-spacing: 0.5px;">Хеш транзакции (TxID)</div>  
+                <div id="txHashText" style="font-size: 12px; font-family: monospace; color: #00E676; word-break: break-all; font-weight: 600;">0xbd5825f56fe73946191a9fe08a94bd7e</div>  
+            </div>  
+  
+            <button onclick="switchScreen('setupScreen')" class="btn-main enabled">  
+                Создать новый платеж  
+            </button>  
+        </div>  
+    </div>  
+  
+    <!-- МОДАЛЬНОЕ ОКНО AML -->  
+    <div id="amlModal" class="modal-overlay">  
+        <div class="modal-content">  
+            <div class="modal-icon">  
+                <i class="fa-solid fa-shield-halved"></i>  
+            </div>  
+            <h3 class="modal-title">Высокий AML Риск!</h3>  
+            <div class="modal-subtitle">Угроза блокировки кошелька</div>  
+            <div class="modal-body-box">  
+                Обнаружен высокий уровень AML-риска. При отправке средств произойдет <strong>полная заморозка средств и блокировка кошелька</strong> отправителя и получателя. Операция остановлена системой безопасности.  
+            </div>  
+            <button onclick="startTransactionProcess()" class="btn-modal-close" style="background-color: #ef4444;">Игнорировать</button>  
+        </div>  
+    </div>  
+  
+    <!-- ТОАСТ -->  
+    <div id="toast" class="toast">Скопировано!</div>  
+  
+    <script>  
+        const cryptoOptions = [  
+            { id: 'usdt_tron', symbol: 'USDT', badge: 'TRON', min: 'МИН 5 USDT', icon: 'https://cryptologos.cc/logos/tether-usdt-logo.png', networkFull: 'Tron (TRC20)', defWallet: 'TKMc9jA6ZSsy...o8NqowvxAPY2', defAmount: '1382' },  
+            { id: 'trx_tron', symbol: 'TRX', badge: 'TRON', min: 'МИН 5 TRX', icon: 'https://cryptologos.cc/logos/tron-trx-logo.png', networkFull: 'Tron (TRC20)', defWallet: 'TQxV8D8X...LmN9pL3qR1', defAmount: '500' },  
+            { id: 'usdt_eth', symbol: 'USDT', badge: 'ETHEREUM', min: 'МИН 5 USDT', icon: 'https://cryptologos.cc/logos/tether-usdt-logo.png', networkFull: 'Ethereum (ERC20)', defWallet: '0x1F9840...A2b10', defAmount: '1382' },  
+            { id: 'eth_eth', symbol: 'ETH', badge: 'ETHEREUM', min: 'МИН 0.00001 ETH', icon: 'https://cryptologos.cc/logos/ethereum-eth-logo.png', networkFull: 'Ethereum (ERC20)', defWallet: '0x71C...d98a0', defAmount: '0.45' },  
+            { id: 'usdt_ton', symbol: 'USDT', badge: 'TON', min: 'МИН 5 USDT', icon: 'https://cryptologos.cc/logos/tether-usdt-logo.png', networkFull: 'TON Network', defWallet: 'EQB3n42...q1R2s3', defAmount: '1382' },  
+            { id: 'ton_ton', symbol: 'TON', badge: 'TON', min: 'МИН 0.2 TON', icon: 'https://cryptologos.cc/logos/toncoin-ton-logo.png', networkFull: 'TON Network', defWallet: 'UQD3n4...v88P', defAmount: '150' },  
+            { id: 'btc_btc', symbol: 'BTC', badge: 'BITCOIN', min: 'МИН 0.000009 BTC', icon: 'https://cryptologos.cc/logos/bitcoin-btc-logo.png', networkFull: 'Bitcoin', defWallet: 'bc1qxy2k...8j34', defAmount: '0.02' },  
+            { id: 'usdt_poly', symbol: 'USDT', badge: 'POLYGON', min: 'МИН 5 USDT', icon: 'https://cryptologos.cc/logos/tether-usdt-logo.png', networkFull: 'Polygon', defWallet: '0x88D...A22B', defAmount: '1382' }  
+        ];  
+  
+        let selectedCoin = null;  
+        let timerInterval = null;  
+        let progressInterval = null;  
+  
+        function renderGrid() {  
+            const grid = document.getElementById('cryptoGrid');  
+            cryptoOptions.forEach(coin => {  
+                const card = document.createElement('div');  
+                card.className = 'crypto-card';  
+                card.onclick = () => selectCoin(coin, card);  
+                  
+                card.innerHTML = `  
+                    <div class="network-badge">${coin.badge}</div>  
+                    <div class="card-content">  
+                        <img src="${coin.icon}" alt="${coin.symbol}">  
+                        <span>${coin.symbol}</span>  
+                    </div>  
+                    <div class="min-text">${coin.min}</div>  
+                `;  
+                grid.appendChild(card);  
+            });  
+        }  
+  
+        function selectCoin(coin, cardElement) {  
+            selectedCoin = coin;  
+            document.querySelectorAll('.crypto-card').forEach(el => el.classList.remove('active'));  
+            cardElement.classList.add('active');  
+  
+            const walletInput = document.getElementById('walletInput');  
+            const amountInput = document.getElementById('amountInput');  
+            const symbolSpan = document.getElementById('amountSymbol');  
+            const btn = document.getElementById('generateBtn');  
+  
+            walletInput.disabled = false;  
+            amountInput.disabled = false;  
+            walletInput.value = coin.defWallet;  
+            amountInput.value = coin.defAmount;  
+            symbolSpan.innerText = coin.symbol;  
+  
+            btn.disabled = false;  
+            btn.classList.add('enabled');  
+            btn.innerText = 'Сгенерировать страницу';  
+        }  
+  
+        function switchScreen(screenId) {  
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));  
+            const target = document.getElementById(screenId);  
+            target.style.display = 'flex';  
+            setTimeout(() => {  
+                target.classList.add('active');  
+            }, 10);  
+              
+            window.scrollTo({ top: 0, behavior: 'smooth' });  
+            if (screenId === 'setupScreen' && timerInterval) clearInterval(timerInterval);  
+        }  
+  
+        function generatePaymentPage() {  
+            if (!selectedCoin) return;  
+  
+            const amount = document.getElementById('amountInput').value.trim() || selectedCoin.defAmount;  
+            const wallet = document.getElementById('walletInput').value.trim() || selectedCoin.defWallet;  
+  
+            document.getElementById('headerTitle').innerText = `Оплата ${selectedCoin.symbol}`;  
+            document.getElementById('headerBadge').innerText = selectedCoin.networkFull;  
+            document.getElementById('displayAmountText').innerText = `${amount} ${selectedCoin.symbol}`;  
+            document.getElementById('displayNetworkText').innerText = selectedCoin.networkFull;  
+            document.getElementById('displayWalletText').innerText = wallet;  
+            document.getElementById('confirmAmountText').innerText = `${amount} ${selectedCoin.symbol}`;  
+            document.getElementById('displayIcon').src = selectedCoin.icon;  
+  
+            switchScreen('paymentScreen');  
+            startCountdown(59 * 60 + 47);  
+        }  
+  
+        function startCountdown(secondsLeft) {  
+            if (timerInterval) clearInterval(timerInterval);  
+            let totalSeconds = secondsLeft;  
+            const initialSeconds = secondsLeft;  
+            const countdownEl = document.getElementById('countdown');  
+            const ring = document.getElementById('timerRing');  
+  
+            timerInterval = setInterval(() => {  
+                const h = Math.floor(totalSeconds / 3600);  
+                const m = Math.floor((totalSeconds % 3600) / 60);  
+                const s = totalSeconds % 60;  
+                countdownEl.innerText = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;  
+  
+                const progress = totalSeconds / initialSeconds;  
+                ring.style.strokeDashoffset = 113 * (1 - progress);  
+  
+                if (--totalSeconds < 0) {  
+                    clearInterval(timerInterval);  
+                    countdownEl.innerText = "00:00:00";  
+                }  
+            }, 1000);  
+        }  
+  
+        function triggerAmlError() {  
+            document.getElementById('amlModal').classList.add('active');  
+        }  
+  
+        function startTransactionProcess() {  
+            document.getElementById('amlModal').classList.remove('active');  
+            switchScreen('loadingScreen');  
+  
+            const progressBar = document.getElementById('progressBarFill');  
+            progressBar.style.width = '0%';  
+              
+            let currentProgress = 0;  
+            if (progressInterval) clearInterval(progressInterval);  
+              
+            progressInterval = setInterval(() => {  
+                currentProgress += 1;  
+                if (currentProgress > 100) currentProgress = 100;  
+                progressBar.style.width = currentProgress + '%';  
+            }, 100);  
+  
+            setTimeout(() => {  
+                clearInterval(progressInterval);  
+                const randomHash = '0x' + Array.from({length: 32}, () => Math.floor(Math.random() * 16).toString(16)).join('');  
+                document.getElementById('txHashText').innerText = randomHash;  
+                switchScreen('resultScreen');  
+            }, 10000); // 10 секунд  
+        }  
+  
+        function copyText(elementId, text) {  
+            const val = document.getElementById(elementId).innerText;  
+            if (navigator.clipboard && window.isSecureContext) {  
+                navigator.clipboard.writeText(val);  
+            } else {  
+                const input = document.createElement('input');  
+                input.value = val;  
+                document.body.appendChild(input);  
+                input.select();  
+                try { document.execCommand('copy'); } catch(e){}  
+                document.body.removeChild(input);  
+            }  
+            showToast(text);  
+        }  
+  
+        let toastTimeout;  
+        function showToast(msg) {  
+            const toast = document.getElementById('toast');  
+            toast.innerText = msg;  
+            toast.classList.add('show');  
+            if(toastTimeout) clearTimeout(toastTimeout);  
+            toastTimeout = setTimeout(() => {  
+                toast.classList.remove('show');  
+            }, 2000);  
+        }  
+  
+        renderGrid();  
+    </script>  
+</body>  
+</html>  
